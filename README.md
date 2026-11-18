@@ -1,31 +1,35 @@
 # n8n Workflow Analyzer & Auto-Fix
 
 A personal Python tool that analyzes n8n workflow JSON across four validation
-layers — schema, semantic, security, and performance — and applies safe,
-automated fixes for schema-level issues.
+layers (schema, semantic, security and performance) and applies automated
+fixes for the schema-level issues it is confident about. Every change is
+logged, and anything uncertain is left for a person to review.
 
-## About
+> **Status:** personal project, MIT licensed. It reads and transforms JSON
+> only. It does not import, run or deploy workflows, and its findings need
+> developer review. See [Limitations](#limitations--read-before-relying-on-this).
 
-Built by [Jamil Fayad](https://jamilfayad.com/) — independent full-stack
-developer and AI engineer based in Lebanon, working remotely with teams across
-the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain and Oman.
+## Before you release a workflow
 
-Full writeup and evidence: https://jamilfayad.com/projects/n8n-workflow-autofix.html
+For a manual review process to use alongside the tool, see the
+[n8n workflow review checklist](https://jamilfayad.com/insights/n8n-workflow-review-checklist.html)
+(steps, acceptance checks and test limits).
 
 ## What it does
 
-- **Schema validation** (`workflow_schema_validator.py`) — checks an n8n
-  workflow JSON against n8n's required/forbidden properties, valid node
-  types, typeVersion values, and connection references.
-- **Schema auto-fix** (`n8n_schema_fixer.py`) — fixes the schema issues it's
+- **Schema validation** (`workflow_schema_validator.py`): checks an n8n
+  workflow JSON against n8n's required and forbidden properties, valid node
+  types, typeVersion values, and connection references. It does not claim
+  full conformance with n8n's official schema.
+- **Schema auto-fix** (`n8n_schema_fixer.py`): fixes the schema issues it is
   confident about (forbidden properties, invalid typeVersion, missing
   required fields, malformed Set/Switch node structures) and logs every
   change.
-- **Semantic, security and performance validation** (`advanced_validator.py`)
-  — builds a graph of the workflow to find unreachable nodes and cycles,
-  flags likely hardcoded credentials and insecure HTTP/SQL patterns, and
-  predicts execution time/cost from node types.
-- **Orchestration** (`workflow_analysis_agent.py`) — runs all of the above,
+- **Semantic, security and performance validation** (`advanced_validator.py`):
+  builds a graph of the workflow to find unreachable nodes and cycles, flags
+  likely hardcoded credentials and insecure HTTP/SQL patterns, and estimates
+  execution time and cost from node types.
+- **Orchestration** (`workflow_analysis_agent.py`): runs all of the above,
   classifies every finding by severity and fix strategy, and can generate a
   markdown report.
 
@@ -48,37 +52,63 @@ print(f"{before.total_issues} issues before, {after.total_issues} after")
 print(f"{len(fixes_applied)} schema fixes applied")
 ```
 
-## Real numbers from an actual run
+## Results from one local run (30 October 2026)
 
-On a test workflow (Security Infrastructure Automation Workflow, 16 nodes):
+The analyzer and schema fixer were run locally against a sanitized copy of a
+generated 16-node workflow (the "Security Infrastructure Automation
+Workflow"), with sensitive references replaced by placeholders. The workflow
+was not activated in n8n and no external systems were changed.
 
-- **11 findings before** the fix pass
+- **11 findings** in the first analysis
 - **5 schema edits applied**
-- **6 findings remained after** (flagged for human review, not silently
-  "fixed" — see limitations below)
-- **16 nodes retained unchanged**
+- **6 findings remained** afterwards (flagged for human review, not silently
+  "fixed")
+- **16 nodes retained** unchanged
 
-## Limitations — read before relying on this
+What the 5 edits were: the workflow's `active` and `versionId` fields were
+removed, two credential bindings were removed, and missing `pinData` was
+added. These are tool behavior, not verified security repairs or confirmed
+n8n import requirements.
+
+This is a single run on one generated workflow. It does not establish
+workflow security, successful n8n execution, time savings or client results.
+
+## Limitations: read before relying on this
 
 This is a personal productivity project, not a security product or a client
 case study.
 
-- The security checks are **heuristics**, not proven vulnerability detection.
-  The "hardcoded credentials" check, for example, flags any non-empty,
-  non-expression value under a key containing `auth`/`secret`/`token` — it
-  can mislabel a legitimate auth-mode string as a secret (a false positive),
-  and a value like `"none"` for an auth field evades it entirely (a false
-  negative). Verified by running the tool against two versions of the same
-  workflow and comparing results.
+- The security checks are **heuristics**, not proven vulnerability
+  detection. The "hardcoded credentials" check flags any non-empty,
+  non-expression value under a key containing `auth`, `secret` or `token`.
+  It can mislabel a legitimate auth-mode string as a secret (a false
+  positive), and a value like `"none"` for an auth field evades the
+  missing-authentication check (a false negative, because the check tests
+  truthiness). Both were found by running the tool against two versions of
+  the same workflow and comparing the results.
+- Header-based authentication still needs separate validation.
 - Removing a credential binding to satisfy the schema fixer can make a
-  workflow **unusable** — this is a schema-compliance fix, not a verified
+  workflow **unusable**. It is a schema-compliance fix, not a verified
   security improvement.
-- Scores, cost estimates and execution-time predictions are all heuristics
-  based on node type, not measured outcomes.
-- No n8n runtime import, workflow execution, or deployment is performed by
+- Scores, cost estimates and execution-time predictions are heuristics based
+  on node type, not measured outcomes.
+- No n8n runtime import, workflow execution or deployment is performed by
   this tool. It only reads and transforms the JSON.
-- Supports n8n's core node types as of this writing; unrecognized node types
+- Supports n8n's core node types as of this writing. Unrecognized node types
   are flagged as warnings, not validated.
+
+## More
+
+- Full write-up and evidence:
+  [jamilfayad.com/projects/n8n-workflow-autofix](https://jamilfayad.com/projects/n8n-workflow-autofix.html)
+- Review checklist:
+  [jamilfayad.com/insights/n8n-workflow-review-checklist](https://jamilfayad.com/insights/n8n-workflow-review-checklist.html)
+
+## About
+
+Built by [Jamil Fayad](https://jamilfayad.com/), an independent full-stack
+developer and AI engineer based in Lebanon, available for remote work with
+teams in Lebanon and the GCC.
 
 ## License
 
