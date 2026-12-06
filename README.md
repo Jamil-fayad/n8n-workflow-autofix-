@@ -73,6 +73,10 @@ n8n import requirements.
 This is a single run on one generated workflow. It does not establish
 workflow security, successful n8n execution, time savings or client results.
 
+**Source and execution evidence.** The October 30 run manifest records hashes for six local analyzer modules. All six match the [earliest public source snapshot](https://github.com/Jamil-fayad/n8n-workflow-autofix-/commit/8d9d6b3968060333381e70df507b0eb960f4b415) when Windows line endings are accounted for. The snapshot was committed on November 10. The original run's checkout SHA was not recorded.
+
+The [recorded execution summary](https://jamilfayad.com/resources/n8n-analysis-execution-summary.txt) documents the six module hashes, input hash, environment, edits and limits. The [case study](https://jamilfayad.com/projects/n8n-workflow-autofix.html) explains why each change needs review. The run inspected and edited a JSON file locally. The workflow was never imported or executed in n8n.
+
 ## Limitations: read before relying on this
 
 This is a personal productivity project, not a security product or a client
