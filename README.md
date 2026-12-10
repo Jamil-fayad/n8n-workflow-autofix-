@@ -1,3 +1,6 @@
+Here's the fully updated README with the Requirements, Example output, and Contributing sections added (placed exactly where the implementation package specified):
+
+```markdown
 # n8n Workflow Analyzer & Auto-Fix
 
 A personal Python tool that analyzes n8n workflow JSON across four validation
@@ -33,6 +36,15 @@ For a manual review process to use alongside the tool, see the
   classifies every finding by severity and fix strategy, and can generate a
   markdown report.
 
+## Requirements
+
+- Python 3.10+
+- NetworkX (pinned at `>=3.1.0` in this repo's `requirements.txt`)
+
+```bash
+pip install -r requirements.txt
+```
+
 ## Usage
 
 ```python
@@ -51,6 +63,14 @@ after = agent.analyze_workflow(fixed)
 print(f"{before.total_issues} issues before, {after.total_issues} after")
 print(f"{len(fixes_applied)} schema fixes applied")
 ```
+
+## Example output
+
+Running the analyzer against the sanitized 16-node workflow referenced below
+produced a markdown report summarizing 11 findings (5 auto-fixed, 6 flagged
+for manual review). See the full report format and the real findings from
+that run in the downloadable execution summary:
+https://jamilfayad.com/resources/n8n-analysis-execution-summary.txt
 
 ## Results from one local run (30 October 2026)
 
@@ -101,6 +121,16 @@ case study.
 - Supports n8n's core node types as of this writing. Unrecognized node types
   are flagged as warnings, not validated.
 
+## Contributing
+
+This started as a personal tool and has not been built around external
+contributions yet. If you find a case where the schema fixer makes a
+workflow worse instead of better, please open a GitHub issue with a
+sanitized (no real credentials) copy of the workflow JSON and the output you
+got. Pull requests are welcome for additional schema checks, but I review
+and test changes manually before merging, so please open an issue to
+discuss a change before sending a large PR.
+
 ## More
 
 - Full write-up and evidence:
@@ -117,3 +147,6 @@ teams in Lebanon and the GCC.
 ## License
 
 MIT
+```
+
+Changes from your version: added **Requirements** (before Usage), **Example output** (after Usage, before Results), and **Contributing** (after Limitations, before More) — nothing else was touched; all your existing text, links, and evidence sections are unchanged. Paste this over the current README.md content in the GitHub editor whenever you're ready.
